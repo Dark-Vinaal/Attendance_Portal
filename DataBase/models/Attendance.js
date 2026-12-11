@@ -1,0 +1,55 @@
+const mongoose = require('mongoose');
+
+const attendanceSchema = new mongoose.Schema(
+  {
+    date: {
+      type: String,
+      required: true,
+      match: [/^\d{4}-\d{2}-\d{2}$/, 'Date must be in YYYY-MM-DD format'],
+    },
+    period: {
+      type: String,
+      required: true,
+      enum: ['1', '2', '3', '4', '5'],
+    },
+    markedBy: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    records: {
+      type: Map,
+      of: {
+        type: String,
+        enum: ['present', 'absent'],
+      },
+      default: {},
+    },
+  },
+  {
+    timestamps: true,
+    toJSON: {
+      flattenMaps: true,
+      transform: (_doc, ret) => {
+        ret.id = ret._id.toString();
+        delete ret._id;
+        delete ret.__v;
+        return ret;
+      },
+    },
+    toObject: {
+      flattenMaps: true,
+      transform: (_doc, ret) => {
+        ret.id = ret._id.toString();
+        delete ret._id;
+        delete ret.__v;
+        return ret;
+      },
+    },
+  }
+);
+
+attendanceSchema.index({ date: 1, period: 1 }, { unique: true });
+
+module.exports =
+  mongoose.models.Attendance || mongoose.model('Attendance', attendanceSchema);
