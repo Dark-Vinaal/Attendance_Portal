@@ -45,9 +45,15 @@ const SEED_TEACHERS = [
 ];
 
 const SEED_STUDENTS = [
-  { name: 'Arjun Kumar', regNo: '24CS001', passwordPlain: 'bhcstudent' },
-  { name: 'Divya Bharathi', regNo: '24CS002', passwordPlain: 'bhcstudent' },
-  { name: 'Karthik Raj', regNo: '24CS003', passwordPlain: 'bhcstudent' },
+  { name: 'Suganth', regNo: '265214225', passwordPlain: 'bhcsuganth' },
+  { name: 'Thiyol Lourd Raj', regNo: '265214226', passwordPlain: 'bhcthiyollourdraj' },
+  { name: 'Vaishnavi M', regNo: '265214227', passwordPlain: 'bhcvaishnavim' },
+  { name: 'Vaishnavi S', regNo: '265214228', passwordPlain: 'bhcvaishnavis' },
+  { name: 'Sudarshan', regNo: '265214230', passwordPlain: 'bhcsudarshan' },
+  { name: 'John Vesli', regNo: '265214232', passwordPlain: 'bhcjohnvesli' },
+  { name: 'Abishek', regNo: '265214233', passwordPlain: 'bhcabishek' },
+  { name: 'Amoka', regNo: '265214236', passwordPlain: 'bhcamoka' },
+  { name: 'Barathi Kannan', regNo: '265214237', passwordPlain: 'bhcbarathikannan' },
 ];
 
 async function seed() {
@@ -69,6 +75,13 @@ async function seed() {
       );
     }
     console.log(`Upserted ${SEED_TEACHERS.length} teachers.`);
+
+    const deletedSample = await Student.deleteMany({
+      regNo: { $in: ['24CS001', '24CS002', '24CS003'] },
+    });
+    if (deletedSample.deletedCount > 0) {
+      console.log(`Removed ${deletedSample.deletedCount} old sample student(s).`);
+    }
 
     for (const student of SEED_STUDENTS) {
       const hashedPassword = await bcrypt.hash(student.passwordPlain, 10);
