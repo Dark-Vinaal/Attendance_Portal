@@ -12,12 +12,21 @@ import {
   Lock,
   User,
   Loader2,
+  Trash2,
 } from 'lucide-react';
 import { usePortal } from '../context/PortalContext';
 
 export default function AdminDashboard() {
-  const { teachers, students, fetchAdminUsers, addTeacher, addStudent, logout } =
-    usePortal();
+  const {
+    teachers,
+    students,
+    fetchAdminUsers,
+    addTeacher,
+    addStudent,
+    deleteTeacher,
+    deleteStudent,
+    logout,
+  } = usePortal();
 
   const [activeTab, setActiveTab] = useState('teacher');
 
@@ -30,6 +39,8 @@ export default function AdminDashboard() {
 
   const [isLoadingUsers, setIsLoadingUsers] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(null);
+  const [deletingId, setDeletingId] = useState(null);
   const [feedback, setFeedback] = useState(null);
 
   useEffect(() => {
@@ -58,6 +69,19 @@ export default function AdminDashboard() {
   const handleTabChange = (tab) => {
     setActiveTab(tab);
     setFeedback(null);
+  };
+
+  const handleConfirmDelete = async (type, id) => {
+    setDeletingId(id);
+    setFeedback(null);
+    try {
+      const res =
+        type === 'teacher' ? await deleteTeacher(id) : await deleteStudent(id);
+      setFeedback({ type: res.success ? 'success' : 'error', text: res.message });
+    } finally {
+      setDeletingId(null);
+      setConfirmDelete(null);
+    }
   };
 
   const handleTeacherSubmit = async (e) => {
@@ -412,9 +436,55 @@ export default function AdminDashboard() {
                         </p>
                       </div>
                     </div>
-                    <span className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-indigo-500/10 text-indigo-300 border border-indigo-400/20 shrink-0">
-                      Staff
-                    </span>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {confirmDelete?.type === 'teacher' &&
+                      confirmDelete?.id === teacher.id ? (
+                        <div className="inline-flex items-center gap-1.5 animate-fade-in">
+                          <span className="text-xs text-rose-300 font-medium mr-0.5">
+                            Delete?
+                          </span>
+                          <button
+                            type="button"
+                            disabled={deletingId === teacher.id}
+                            onClick={() =>
+                              handleConfirmDelete('teacher', teacher.id)
+                            }
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                          >
+                            {deletingId === teacher.id ? (
+                              <Loader2 className="w-3 h-3 animate-spin" />
+                            ) : (
+                              'Yes'
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={deletingId === teacher.id}
+                            onClick={() => setConfirmDelete(null)}
+                            className="px-2.5 py-1 rounded-full text-xs font-medium bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-slate-300 transition cursor-pointer disabled:opacity-60"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      ) : (
+                        <>
+                          <span className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-indigo-500/10 text-indigo-300 border border-indigo-400/20">
+                            Staff
+                          </span>
+                          <button
+                            type="button"
+                            disabled={deletingId !== null}
+                            onClick={() =>
+                              setConfirmDelete({ type: 'teacher', id: teacher.id })
+                            }
+                            aria-label={`Delete ${teacher.name}`}
+                            className="p-2 rounded-full bg-white/[0.04] hover:bg-rose-500/20 border border-white/10 hover:border-rose-400/40 text-slate-400 hover:text-rose-300 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </>
+                      )}
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -456,9 +526,55 @@ export default function AdminDashboard() {
                         {student.name}
                       </span>
                     </div>
-                    <span className="px-3 py-1 rounded-full text-xs font-mono bg-slate-950/80 text-cyan-300 border border-white/10 shrink-0">
-                      {student.regNo}
-                    </span>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {confirmDelete?.type === 'student' &&
+                      confirmDelete?.id === student.id ? (
+                        <div className="inline-flex items-center gap-1.5 animate-fade-in">
+                          <span className="text-xs text-rose-300 font-medium mr-0.5">
+                            Delete?
+                          </span>
+                          <button
+                            type="button"
+                            disabled={deletingId === student.id}
+                            onClick={() =>
+                              handleConfirmDelete('student', student.id)
+                            }
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                          >
+                            {deletingId === student.id ? (
+                              <Loader2 className="w-3 h-3 animate-spin" />
+                            ) : (
+                              'Yes'
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={deletingId === student.id}
+                            onClick={() => setConfirmDelete(null)}
+                            className="px-2.5 py-1 rounded-full text-xs font-medium bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-slate-300 transition cursor-pointer disabled:opacity-60"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      ) : (
+                        <>
+                          <span className="px-3 py-1 rounded-full text-xs font-mono bg-slate-950/80 text-cyan-300 border border-white/10">
+                            {student.regNo}
+                          </span>
+                          <button
+                            type="button"
+                            disabled={deletingId !== null}
+                            onClick={() =>
+                              setConfirmDelete({ type: 'student', id: student.id })
+                            }
+                            aria-label={`Delete ${student.name}`}
+                            className="p-2 rounded-full bg-white/[0.04] hover:bg-rose-500/20 border border-white/10 hover:border-rose-400/40 text-slate-400 hover:text-rose-300 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </>
+                      )}
+                    </div>
                   </li>
                 ))}
               </ul>

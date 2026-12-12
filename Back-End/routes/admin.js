@@ -1,7 +1,9 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
+const mongoose = require('mongoose');
 const Teacher = require('../models/Teacher');
 const Student = require('../models/Student');
+const Attendance = require('../models/Attendance');
 const { authenticateToken, requireRole } = require('../middleware/auth');
 
 const router = express.Router();
@@ -98,6 +100,44 @@ router.post('/students', async (req, res, next) => {
       student: student.toJSON(),
       message: `Student "${trimmedName}" (${normalizedRegNo}) added successfully.`,
     });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.delete('/teachers/:id', async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(404).json({ message: 'Teacher not found.' });
+    }
+
+    const teacher = await Teacher.findByIdAndDelete(id);
+    if (!teacher) {
+      return res.status(404).json({ message: 'Teacher not found.' });
+    }
+
+    return res.json({ message: 'Teacher deleted successfully.', id });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.delete('/students/:id', async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(404).json({ message: 'Student not found.' });
+    }
+
+    const student = await Student.findByIdAndDelete(id);
+    if (!student) {
+      return res.status(404).json({ message: 'Student not found.' });
+    }
+
+    await Attendance.updateMany({}, { $unset: { [`records.${id}`]: 1 } });
+
+    return res.json({ message: 'Student deleted successfully.', id });
   } catch (err) {
     return next(err);
   }

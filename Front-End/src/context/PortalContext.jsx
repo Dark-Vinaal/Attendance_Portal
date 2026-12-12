@@ -158,6 +158,60 @@ export function PortalProvider({ children }) {
     }
   };
 
+  const deleteTeacher = async (teacherId) => {
+    try {
+      const response = await apiFetch(`/api/admin/teachers/${teacherId}`, {
+        method: 'DELETE',
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        return {
+          success: false,
+          message: data.message || 'Failed to delete teacher.',
+        };
+      }
+
+      setTeachers((prev) => prev.filter((t) => t.id !== teacherId));
+      return {
+        success: true,
+        message: data.message || 'Teacher deleted successfully.',
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.message || 'Network error while deleting teacher.',
+      };
+    }
+  };
+
+  const deleteStudent = async (studentId) => {
+    try {
+      const response = await apiFetch(`/api/admin/students/${studentId}`, {
+        method: 'DELETE',
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        return {
+          success: false,
+          message: data.message || 'Failed to delete student.',
+        };
+      }
+
+      setStudents((prev) => prev.filter((s) => s.id !== studentId));
+      return {
+        success: true,
+        message: data.message || 'Student deleted successfully.',
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.message || 'Network error while deleting student.',
+      };
+    }
+  };
+
   const fetchTeacherStudents = useCallback(async () => {
     const response = await apiFetch('/api/teacher/students');
     if (!response.ok) {
@@ -226,6 +280,8 @@ export function PortalProvider({ children }) {
         fetchAdminUsers,
         addTeacher,
         addStudent,
+        deleteTeacher,
+        deleteStudent,
         fetchTeacherStudents,
         fetchTeacherAttendance,
         markAttendance,
