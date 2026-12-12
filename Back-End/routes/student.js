@@ -1,5 +1,5 @@
 const express = require('express');
-const Attendance = require('../../DataBase/models/Attendance');
+const Attendance = require('../models/Attendance');
 const { authenticateToken, requireRole } = require('../middleware/auth');
 
 const router = express.Router();

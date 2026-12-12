@@ -6,7 +6,7 @@ dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
 const express = require('express');
 const cors = require('cors');
-const connectDB = require('../DataBase/db');
+const connectDB = require('./db');
 
 const authRoutes = require('./routes/auth');
 const adminRoutes = require('./routes/admin');

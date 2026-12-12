@@ -1,7 +1,7 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
-const Teacher = require('../../DataBase/models/Teacher');
-const Student = require('../../DataBase/models/Student');
+const Teacher = require('../models/Teacher');
+const Student = require('../models/Student');
 const { authenticateToken, requireRole } = require('../middleware/auth');
 
 const router = express.Router();
