@@ -10,7 +10,6 @@ import {
   EyeOff,
   AlertOctagon,
   ArrowRight,
-  Sparkles,
   Loader2,
 } from 'lucide-react';
 import { usePortal } from '../context/PortalContext';
@@ -61,8 +60,7 @@ export default function LoginPage() {
 
       <div className="w-full max-w-md relative z-10 animate-fade-slide-up">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/[0.05] backdrop-blur-md border border-white/10 text-indigo-300 text-xs font-medium mb-4 shadow-lg shadow-black/20">
-            <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
+          <div className="inline-flex items-center px-4 py-1.5 rounded-full bg-white/[0.05] backdrop-blur-md border border-white/10 text-indigo-300 text-xs font-medium mb-4 shadow-lg shadow-black/20">
             <span>Smart Attendance Portal</span>
           </div>
           <h1 className="text-3xl font-bold tracking-tight text-white">
