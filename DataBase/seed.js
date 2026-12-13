@@ -47,8 +47,8 @@ const SEED_TEACHERS = [
 const SEED_STUDENTS = [
   { name: 'Suganth', regNo: '265214225', passwordPlain: 'bhcsuganth' },
   { name: 'Thiyol Lourd Raj', regNo: '265214226', passwordPlain: 'bhcthiyollourdraj' },
-  { name: 'Vaishnavi M', regNo: '265214227', passwordPlain: 'bhcvaishnavim' },
-  { name: 'Vaishnavi S', regNo: '265214228', passwordPlain: 'bhcvaishnavis' },
+  { name: 'Vaisnavi', regNo: '265214227', passwordPlain: 'bhcvaishnavim' },
+  { name: 'Vaisnavi', regNo: '265214228', passwordPlain: 'bhcvaishnavis' },
   { name: 'Sudarshan', regNo: '265214230', passwordPlain: 'bhcsudarshan' },
   { name: 'John Vesli', regNo: '265214232', passwordPlain: 'bhcjohnvesli' },
   { name: 'Abishek', regNo: '265214233', passwordPlain: 'bhcabishek' },
