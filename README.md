@@ -174,6 +174,8 @@ npm --prefix Front-End run build
 - **DataBase:** Host on a **MongoDB Atlas M0** cluster, allow network access (`0.0.0.0/0` for Vercel serverless functions), and initialize collections using `node DataBase/seed.js`. 
 - **Back-End:** Deploy `Back-End/` to **Vercel** using `Back-End/vercel.json` and configure `MONGODB_URI`, `JWT_SECRET`, and `ADMIN_PASSWORD` in Vercel Environment Variables. 
 - **Front-End:** Deploy `Front-End/` to **Vercel** with `VITE_API_URL` pointing to your live Back-End deployment URL. 
+- **Live Portal:** Production build is live and ready to explore — [Launch Live App ↗](https://bhc-ams.vercel.app/)
+ 
 
 ---
 
