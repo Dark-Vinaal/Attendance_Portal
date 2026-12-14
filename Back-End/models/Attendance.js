@@ -12,6 +12,16 @@ const attendanceSchema = new mongoose.Schema(
       required: true,
       enum: ['1', '2', '3', '4', '5'],
     },
+    semester: {
+      type: String,
+      default: 'EVEN 2026-2027',
+      trim: true,
+    },
+    dayName: {
+      type: String,
+      default: '',
+      trim: true,
+    },
     markedBy: {
       type: String,
       required: true,
@@ -21,7 +31,7 @@ const attendanceSchema = new mongoose.Schema(
       type: Map,
       of: {
         type: String,
-        enum: ['present', 'absent'],
+        enum: ['Present', 'Absent', 'Late', 'present', 'absent', 'late'],
       },
       default: {},
     },

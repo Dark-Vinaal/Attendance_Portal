@@ -234,11 +234,11 @@ export function PortalProvider({ children }) {
     [apiFetch]
   );
 
-  const markAttendance = async ({ date, period, records }) => {
+  const markAttendance = async ({ date, period, semester, records }) => {
     try {
       const response = await apiFetch('/api/teacher/attendance', {
         method: 'POST',
-        body: JSON.stringify({ date, period, records }),
+        body: JSON.stringify({ date, period, semester, records }),
       });
 
       if (!response.ok) {
@@ -261,13 +261,24 @@ export function PortalProvider({ children }) {
     }
   };
 
-  const fetchStudentSummary = useCallback(async () => {
-    const response = await apiFetch('/api/student/summary');
-    if (!response.ok) {
-      throw new Error('Failed to load attendance summary.');
-    }
-    return response.json();
-  }, [apiFetch]);
+  const fetchStudentSummary = useCallback(
+    async (semester = 'ALL') => {
+      const params = new URLSearchParams();
+      if (semester && semester !== 'ALL') {
+        params.set('semester', semester);
+      }
+      const query = params.toString();
+      const url = query
+        ? `/api/student/summary?${query}`
+        : '/api/student/summary';
+      const response = await apiFetch(url);
+      if (!response.ok) {
+        throw new Error('Failed to load attendance summary.');
+      }
+      return response.json();
+    },
+    [apiFetch]
+  );
 
   return (
     <PortalContext.Provider

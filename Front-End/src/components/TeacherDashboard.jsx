@@ -11,10 +11,12 @@ import {
   CheckCheck,
   Users,
   Loader2,
+  GraduationCap,
 } from 'lucide-react';
 import { usePortal } from '../context/PortalContext';
 
 const PERIODS = ['1', '2', '3', '4', '5'];
+const SEMESTERS = ['EVEN 2026-2027', 'ODD 2026-2027'];
 
 function getTodayDateString() {
   const now = new Date();
@@ -34,6 +36,7 @@ export default function TeacherDashboard() {
     logout,
   } = usePortal();
 
+  const [selectedSemester, setSelectedSemester] = useState('EVEN 2026-2027');
   const [selectedDate, setSelectedDate] = useState(getTodayDateString);
   const [selectedPeriod, setSelectedPeriod] = useState('1');
   const [statusMap, setStatusMap] = useState({});
@@ -80,15 +83,18 @@ export default function TeacherDashboard() {
 
         const nextMap = {};
         students.forEach((student) => {
-          nextMap[student.id] = existing?.records?.[student.id] || 'present';
+          nextMap[student.id] = existing?.records?.[student.id] || 'Present';
         });
         setStatusMap(nextMap);
+        if (existing?.semester) {
+          setSelectedSemester(existing.semester);
+        }
         setHasExistingRecord(Boolean(existing));
       } catch {
         if (!active) return;
         const fallbackMap = {};
         students.forEach((student) => {
-          fallbackMap[student.id] = 'present';
+          fallbackMap[student.id] = 'Present';
         });
         setStatusMap(fallbackMap);
         setHasExistingRecord(false);
@@ -105,15 +111,15 @@ export default function TeacherDashboard() {
 
   const counts = useMemo(() => {
     let present = 0;
+    let late = 0;
     let absent = 0;
     students.forEach((s) => {
-      if (statusMap[s.id] === 'absent') {
-        absent += 1;
-      } else {
-        present += 1;
-      }
+      const st = statusMap[s.id] || 'Present';
+      if (st === 'Absent') absent += 1;
+      else if (st === 'Late') late += 1;
+      else present += 1;
     });
-    return { present, absent };
+    return { present, late, absent };
   }, [statusMap, students]);
 
   const setStudentStatus = (studentId, status) => {
@@ -140,6 +146,7 @@ export default function TeacherDashboard() {
       const res = await markAttendance({
         date: selectedDate,
         period: selectedPeriod,
+        semester: selectedSemester,
         records: statusMap,
       });
       setFeedback({
@@ -195,7 +202,7 @@ export default function TeacherDashboard() {
             <div>
               <h2 className="text-xl font-bold text-white">Mark Attendance</h2>
               <p className="text-sm text-slate-400 mt-0.5">
-                Select date and period, then mark each student Present or Absent
+                Select semester, date, and period, then mark Present, Late, or Absent
               </p>
             </div>
 
@@ -214,7 +221,29 @@ export default function TeacherDashboard() {
             )}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div>
+              <label
+                htmlFor="attendance-semester"
+                className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2"
+              >
+                <GraduationCap className="w-3.5 h-3.5 text-indigo-400" />
+                <span>Semester</span>
+              </label>
+              <select
+                id="attendance-semester"
+                value={selectedSemester}
+                onChange={(e) => setSelectedSemester(e.target.value)}
+                className="w-full px-4 py-3 bg-slate-950/70 border border-white/10 rounded-2xl text-sm text-white focus:outline-none focus:border-indigo-400/70 focus:ring-2 focus:ring-indigo-500/25 transition-all"
+              >
+                {SEMESTERS.map((sem) => (
+                  <option key={sem} value={sem} className="bg-slate-950 text-white">
+                    {sem}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             <div>
               <label
                 htmlFor="attendance-date"
@@ -267,13 +296,16 @@ export default function TeacherDashboard() {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-            <div className="flex items-center gap-4 text-xs font-medium">
-              <span className="inline-flex items-center gap-1.5 text-slate-300">
+            <div className="flex flex-wrap items-center gap-2.5 text-xs font-medium">
+              <span className="inline-flex items-center gap-1.5 text-slate-300 mr-1">
                 <Users className="w-4 h-4 text-slate-400" />
                 Total: {students.length}
               </span>
               <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-300">
                 Present: {counts.present}
+              </span>
+              <span className="px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-300">
+                Late: {counts.late}
               </span>
               <span className="px-2.5 py-1 rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-300">
                 Absent: {counts.absent}
@@ -281,17 +313,24 @@ export default function TeacherDashboard() {
             </div>
 
             {students.length > 0 && (
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => markAll('present')}
+                  onClick={() => markAll('Present')}
                   className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition-all hover:scale-[1.03] cursor-pointer"
                 >
                   All Present
                 </button>
                 <button
                   type="button"
-                  onClick={() => markAll('absent')}
+                  onClick={() => markAll('Late')}
+                  className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition-all hover:scale-[1.03] cursor-pointer"
+                >
+                  All Late
+                </button>
+                <button
+                  type="button"
+                  onClick={() => markAll('Absent')}
                   className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition-all hover:scale-[1.03] cursor-pointer"
                 >
                   All Absent
@@ -312,7 +351,11 @@ export default function TeacherDashboard() {
               </div>
             ) : (
               students.map((student) => {
-                const isPresent = statusMap[student.id] !== 'absent';
+                const status = statusMap[student.id] || 'Present';
+                const showCascadeBadge =
+                  status === 'Late' &&
+                  (selectedPeriod === '1' || selectedPeriod === '4');
+
                 return (
                   <div
                     key={student.id}
@@ -321,29 +364,40 @@ export default function TeacherDashboard() {
                     <div className="flex items-center gap-3 min-w-0">
                       <div
                         className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold border shrink-0 transition-colors ${
-                          isPresent
+                          status === 'Present'
                             ? 'bg-emerald-500/15 border-emerald-400/30 text-emerald-300'
+                            : status === 'Late'
+                            ? 'bg-amber-500/15 border-amber-400/30 text-amber-300'
                             : 'bg-rose-500/15 border-rose-400/30 text-rose-300'
                         }`}
                       >
                         {student.name.charAt(0).toUpperCase()}
                       </div>
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-white truncate">
-                          {student.name}
-                        </p>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="text-sm font-semibold text-white truncate">
+                            {student.name}
+                          </p>
+                          {showCascadeBadge && (
+                            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/15 text-amber-300 border border-amber-400/30">
+                              {selectedPeriod === '1'
+                                ? 'Auto-marks P2 & P3 Absent (Half Day)'
+                                : 'Auto-marks P5 Absent (Half Day)'}
+                            </span>
+                          )}
+                        </div>
                         <p className="text-xs font-mono text-slate-400">
                           {student.regNo}
                         </p>
                       </div>
                     </div>
 
-                    <div className="inline-grid grid-cols-2 gap-1 p-1 bg-slate-900/80 border border-white/10 rounded-full self-end sm:self-auto">
+                    <div className="inline-grid grid-cols-3 gap-1 p-1 bg-slate-900/80 border border-white/10 rounded-full self-end sm:self-auto shrink-0">
                       <button
                         type="button"
-                        onClick={() => setStudentStatus(student.id, 'present')}
-                        className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 cursor-pointer ${
-                          isPresent
+                        onClick={() => setStudentStatus(student.id, 'Present')}
+                        className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 cursor-pointer ${
+                          status === 'Present'
                             ? 'bg-emerald-600 text-white shadow-[0_0_15px_rgba(16,185,129,0.4)] scale-[1.02]'
                             : 'text-slate-400 hover:text-slate-200'
                         }`}
@@ -353,9 +407,21 @@ export default function TeacherDashboard() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => setStudentStatus(student.id, 'absent')}
-                        className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 cursor-pointer ${
-                          !isPresent
+                        onClick={() => setStudentStatus(student.id, 'Late')}
+                        className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 cursor-pointer ${
+                          status === 'Late'
+                            ? 'bg-amber-500 text-slate-950 shadow-[0_0_15px_rgba(245,158,11,0.45)] scale-[1.02]'
+                            : 'text-slate-400 hover:text-slate-200'
+                        }`}
+                      >
+                        <Clock className="w-3.5 h-3.5" />
+                        <span>Late</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setStudentStatus(student.id, 'Absent')}
+                        className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 cursor-pointer ${
+                          status === 'Absent'
                             ? 'bg-rose-600 text-white shadow-[0_0_15px_rgba(244,63,94,0.4)] scale-[1.02]'
                             : 'text-slate-400 hover:text-slate-200'
                         }`}
