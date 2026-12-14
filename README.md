@@ -170,9 +170,10 @@ Copy `Front-End/.env.example` to `Front-End/.env` and configure:
 npm --prefix Front-End run build
 ```
 
-- **Front-End:** Deploy `Front-End/` to **Vercel** with `VITE_API_URL` pointing to your live Back-End deployment URL.
-- **Back-End:** Deploy `Back-End/` to **Vercel** using `Back-End/vercel.json` and configure `MONGODB_URI`, `JWT_SECRET`, and `ADMIN_PASSWORD` in Vercel Environment Variables.
-- **DataBase:** Host on a free **MongoDB Atlas M0** cluster, allow network access (`0.0.0.0/0` for Vercel serverless functions), and initialize collections using `node DataBase/seed.js`.
+- **Source Code:** Push clean source files to GitHub after verifying `.gitignore` excludes `node_modules/`, build artifacts, `.env` files, and `private keys` like `API Keys`. 
+- **DataBase:** Host on a **MongoDB Atlas M0** cluster, allow network access (`0.0.0.0/0` for Vercel serverless functions), and initialize collections using `node DataBase/seed.js`. 
+- **Back-End:** Deploy `Back-End/` to **Vercel** using `Back-End/vercel.json` and configure `MONGODB_URI`, `JWT_SECRET`, and `ADMIN_PASSWORD` in Vercel Environment Variables. 
+- **Front-End:** Deploy `Front-End/` to **Vercel** with `VITE_API_URL` pointing to your live Back-End deployment URL. 
 
 ---
 
