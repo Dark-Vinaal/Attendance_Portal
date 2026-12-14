@@ -163,9 +163,9 @@ Copy `Front-End/.env.example` to `Front-End/.env` and configure:
    npm --prefix Front-End run dev
    ```
 
-## Production Build & Deployment:
+## Production Build & Deployment
 
-> Build the production frontend bundle - 
+> Build the production frontend bundle:
 ```bash
 npm --prefix Front-End run build
 ```
