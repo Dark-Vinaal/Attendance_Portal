@@ -53,9 +53,9 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col items-center justify-center p-4 relative overflow-hidden">
-      <div className="pointer-events-none absolute -top-44 -left-44 h-[28rem] w-[28rem] rounded-full bg-indigo-600/20 blur-3xl animate-pulse" />
-      <div className="pointer-events-none absolute -bottom-44 -right-44 h-[28rem] w-[28rem] rounded-full bg-cyan-500/15 blur-3xl animate-pulse" />
+    <div className="min-h-screen bg-slate-950 bg-grid-mesh text-slate-100 flex flex-col items-center justify-center p-4 relative overflow-hidden">
+      <div className="pointer-events-none absolute -top-44 -left-44 h-[28rem] w-[28rem] rounded-full bg-indigo-600/20 blur-3xl animate-float-slow" />
+      <div className="pointer-events-none absolute -bottom-44 -right-44 h-[28rem] w-[28rem] rounded-full bg-cyan-500/15 blur-3xl animate-float-slow" />
       <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[22rem] w-[22rem] rounded-full bg-violet-600/10 blur-3xl" />
 
       <div className="w-full max-w-md relative z-10 animate-fade-slide-up">
@@ -63,7 +63,7 @@ export default function LoginPage() {
           <div className="inline-flex items-center px-4 py-1.5 rounded-full bg-white/[0.05] backdrop-blur-md border border-white/10 text-indigo-300 text-xs font-medium mb-4 shadow-lg shadow-black/20">
             <span>Smart Attendance Portal</span>
           </div>
-          <h1 className="text-3xl font-bold tracking-tight text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-white via-indigo-200 to-cyan-200 bg-clip-text text-transparent">
             Welcome Back
           </h1>
           <p className="text-sm text-slate-400 mt-1.5">
@@ -71,7 +71,8 @@ export default function LoginPage() {
           </p>
         </div>
 
-        <div className="bg-slate-900/55 backdrop-blur-2xl border border-white/10 rounded-3xl shadow-2xl shadow-black/60 p-6 sm:p-8">
+        <div className="relative bg-slate-900/60 backdrop-blur-2xl border border-white/10 rounded-3xl shadow-[0_24px_80px_rgba(0,0,0,0.65)] p-6 sm:p-8 overflow-hidden">
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-400/60 to-transparent" />
           <div
             role="tablist"
             aria-label="Select user role"

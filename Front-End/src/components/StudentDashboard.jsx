@@ -219,9 +219,9 @@ export default function StudentDashboard() {
   );
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 relative overflow-hidden">
-      <div className="pointer-events-none fixed -top-40 -left-40 h-96 w-96 rounded-full bg-cyan-500/15 blur-3xl" />
-      <div className="pointer-events-none fixed -bottom-40 -right-40 h-96 w-96 rounded-full bg-indigo-600/15 blur-3xl" />
+    <div className="min-h-screen bg-slate-950 bg-grid-mesh text-slate-100 relative overflow-hidden">
+      <div className="pointer-events-none fixed -top-40 -left-40 h-96 w-96 rounded-full bg-cyan-500/15 blur-3xl animate-float-slow" />
+      <div className="pointer-events-none fixed -bottom-40 -right-40 h-96 w-96 rounded-full bg-indigo-600/15 blur-3xl animate-float-slow" />
 
       <header className="border-b border-white/10 bg-slate-900/60 backdrop-blur-xl sticky top-0 z-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
@@ -238,7 +238,9 @@ export default function StudentDashboard() {
                   {currentUser?.regNo}
                 </span>
               </div>
-              <p className="text-xs text-slate-400">Student Portal &bull; Read-Only</p>
+              <p className="text-xs text-slate-400">
+                Ist MSC Computer Science - B &bull; Student Portal
+              </p>
             </div>
           </div>
 
@@ -282,23 +284,32 @@ export default function StudentDashboard() {
             })}
           </div>
 
-          <div className="flex items-center gap-2">
-            <label
-              htmlFor="student-semester-filter"
-              className="text-xs font-semibold uppercase tracking-wider text-slate-400"
-            >
-              Semester:
-            </label>
-            <select
-              id="student-semester-filter"
-              value={selectedSemester}
-              onChange={(e) => setSelectedSemester(e.target.value)}
-              className="px-4 py-2 bg-slate-900/80 border border-white/10 rounded-full text-xs font-semibold text-white focus:outline-none focus:border-cyan-400/60"
-            >
-              <option value="ALL">All Semesters</option>
-              <option value="EVEN 2026-2027">EVEN 2026-2027</option>
-              <option value="ODD 2026-2027">ODD 2026-2027</option>
-            </select>
+          <div
+            role="group"
+            aria-label="Filter by semester"
+            className="inline-flex flex-wrap items-center gap-1 p-1.5 bg-slate-900/70 backdrop-blur-xl border border-white/10 rounded-full self-start md:self-auto"
+          >
+            {[
+              { id: 'ALL', label: 'All Semesters' },
+              { id: 'EVEN 2026-2027', label: 'EVEN 2026-2027' },
+              { id: 'ODD 2026-2027', label: 'ODD 2026-2027' },
+            ].map((semOpt) => {
+              const active = selectedSemester === semOpt.id;
+              return (
+                <button
+                  key={semOpt.id}
+                  type="button"
+                  onClick={() => setSelectedSemester(semOpt.id)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                    active
+                      ? 'bg-gradient-to-r from-cyan-500 to-indigo-600 text-white shadow-[0_0_14px_rgba(34,211,238,0.35)]'
+                      : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  {semOpt.label}
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -320,7 +331,8 @@ export default function StudentDashboard() {
         ) : activeTab === 'overview' ? (
           <div className="space-y-6 animate-fade-slide-up">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-              <div className="lg:col-span-7 bg-slate-900/55 backdrop-blur-2xl border border-white/10 rounded-3xl p-6 shadow-xl shadow-black/30 flex flex-col sm:flex-row items-center gap-6">
+              <div className="lg:col-span-7 relative bg-slate-900/60 backdrop-blur-2xl border border-white/10 rounded-3xl p-6 shadow-[0_20px_70px_rgba(0,0,0,0.45)] flex flex-col sm:flex-row items-center gap-6 overflow-hidden">
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400/60 to-transparent" />
                 <CircularGauge
                   percentage={summary.attendancePercentage}
                   color={condonationStyle.ring}
@@ -646,27 +658,53 @@ export default function StudentDashboard() {
             )}
           </div>
         ) : (
-          <div className="space-y-5 animate-fade-slide-up">
+          <div className="space-y-6 animate-fade-slide-up">
+            <div className="bg-slate-900/60 backdrop-blur-2xl border border-white/10 rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 className="text-lg font-bold text-white">
+                  Semester-Wise Attendance Comparison
+                </h2>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Ist MSC Computer Science - B &bull; Academic Year 2026-2027
+                </p>
+              </div>
+              <span className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-cyan-500/10 text-cyan-300 border border-cyan-400/25 self-start sm:self-auto">
+                {summary.semesterSummary?.length || 0} Semester(s) Recorded
+              </span>
+            </div>
+
             {summary.semesterSummary?.length === 0 ? (
               <div className="bg-slate-900/55 backdrop-blur-2xl border border-white/10 rounded-3xl p-12 text-center text-sm text-slate-500">
                 No semester attendance data recorded yet.
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div
+                className={
+                  summary.semesterSummary.length === 1
+                    ? 'max-w-3xl mx-auto w-full'
+                    : 'grid grid-cols-1 md:grid-cols-2 gap-6'
+                }
+              >
                 {summary.semesterSummary.map((sem) => {
                   const style = getCondonationStyle(sem.condonation?.tier);
                   return (
                     <div
                       key={sem.semester}
-                      className="bg-slate-900/55 backdrop-blur-2xl border border-white/10 rounded-3xl p-6 shadow-xl shadow-black/30 space-y-5"
+                      className="relative bg-gradient-to-br from-slate-900/80 via-indigo-950/35 to-slate-900/80 backdrop-blur-2xl border border-white/15 rounded-3xl p-6 sm:p-8 shadow-[0_24px_70px_rgba(0,0,0,0.55)] space-y-6 overflow-hidden hover:border-cyan-400/35 transition-all"
                     >
-                      <div className="flex items-center justify-between gap-4">
+                      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400/70 to-transparent" />
+                      <div className="pointer-events-none absolute -top-24 -right-24 h-56 w-56 rounded-full bg-indigo-500/15 blur-3xl" />
+
+                      <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div>
-                          <h3 className="text-lg font-bold text-white">
+                          <span className="text-[11px] font-semibold uppercase tracking-wider text-cyan-300/80">
+                            Semester Summary
+                          </span>
+                          <h3 className="text-2xl font-extrabold bg-gradient-to-r from-white via-cyan-100 to-indigo-200 bg-clip-text text-transparent mt-0.5">
                             {sem.semester}
                           </h3>
                           <span
-                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border mt-1.5 ${style.badge}`}
+                            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border mt-2.5 ${style.badge}`}
                           >
                             {sem.condonation?.status}
                           </span>
@@ -674,42 +712,65 @@ export default function StudentDashboard() {
                         <CircularGauge
                           percentage={sem.attendancePercentage}
                           color={style.ring}
-                          size={96}
-                          stroke={8}
+                          size={116}
+                          stroke={10}
                         />
                       </div>
 
-                      <div className="grid grid-cols-2 gap-3 text-xs">
-                        <div className="p-3 rounded-2xl bg-slate-950/60 border border-white/10">
-                          <p className="text-slate-400">Working Days</p>
-                          <p className="text-lg font-bold text-white mt-0.5">
+                      <div className="w-full h-2.5 rounded-full bg-slate-950/80 border border-white/10 overflow-hidden">
+                        <div
+                          className={`h-full ${style.bar} transition-all duration-700`}
+                          style={{
+                            width: `${Math.min(100, sem.attendancePercentage)}%`,
+                          }}
+                        />
+                      </div>
+
+                      <div
+                        className={`grid gap-3.5 text-xs ${
+                          summary.semesterSummary.length === 1
+                            ? 'grid-cols-2 sm:grid-cols-4'
+                            : 'grid-cols-2'
+                        }`}
+                      >
+                        <div className="p-4 rounded-2xl bg-indigo-950/35 border border-indigo-400/20">
+                          <p className="text-indigo-200/80 font-medium">
+                            Working Days
+                          </p>
+                          <p className="text-2xl font-extrabold text-white mt-1">
                             {sem.totalWorkingDays}
                           </p>
                         </div>
-                        <div className="p-3 rounded-2xl bg-slate-950/60 border border-white/10">
-                          <p className="text-slate-400">Effective Present</p>
-                          <p className="text-lg font-bold text-emerald-300 mt-0.5">
+                        <div className="p-4 rounded-2xl bg-emerald-950/35 border border-emerald-400/25">
+                          <p className="text-emerald-200/80 font-medium">
+                            Effective Present
+                          </p>
+                          <p className="text-2xl font-extrabold text-emerald-300 mt-1">
                             {sem.effectivePresentDays}
                           </p>
                         </div>
-                        <div className="p-3 rounded-2xl bg-slate-950/60 border border-white/10">
-                          <p className="text-slate-400">Absent Days</p>
-                          <p className="text-lg font-bold text-rose-300 mt-0.5">
+                        <div className="p-4 rounded-2xl bg-rose-950/35 border border-rose-400/25">
+                          <p className="text-rose-200/80 font-medium">
+                            Absent Days
+                          </p>
+                          <p className="text-2xl font-extrabold text-rose-300 mt-1">
                             {sem.effectiveAbsentDays}
                           </p>
                         </div>
-                        <div className="p-3 rounded-2xl bg-slate-950/60 border border-white/10">
-                          <p className="text-slate-400">Late Marks</p>
-                          <p className="text-lg font-bold text-amber-300 mt-0.5">
+                        <div className="p-4 rounded-2xl bg-amber-950/35 border border-amber-400/25">
+                          <p className="text-amber-200/80 font-medium">
+                            Late Marks
+                          </p>
+                          <p className="text-2xl font-extrabold text-amber-300 mt-1">
                             {sem.totalLateMarks}
                           </p>
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between pt-3 border-t border-white/10 text-xs">
-                        <span className="text-slate-400">
+                      <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/10 text-xs">
+                        <span className="text-slate-300">
                           Condonation Fee:{' '}
-                          <strong className="text-white">
+                          <strong className="text-white text-base ml-1">
                             ₹{sem.condonation?.feeAmount?.toLocaleString('en-IN') || 0}
                           </strong>
                         </span>
@@ -719,9 +780,10 @@ export default function StudentDashboard() {
                             setSelectedSemester(sem.semester);
                             setActiveTab('daily');
                           }}
-                          className="px-3 py-1.5 rounded-full bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-400/30 font-semibold transition cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-semibold shadow-lg shadow-indigo-600/25 transition-all hover:scale-[1.03] cursor-pointer"
                         >
-                          View Daily Log
+                          <span>View Daily Log</span>
+                          <ChevronRight className="w-4 h-4" />
                         </button>
                       </div>
                     </div>
