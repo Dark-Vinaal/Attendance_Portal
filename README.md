@@ -14,12 +14,12 @@ A full-stack, role-based **Smart Attendance Portal** with dedicated dashboards f
 Copy `Back-End/.env.example` to `Back-End/.env` and configure:
 - `MONGODB_URI` — MongoDB Atlas connection string
 - `JWT_SECRET` — Secret key for signing JWTs
-- `ADMIN_PASSWORD` — Admin login password (default: `adminbhc`)
-- `PORT` — Local API port (default: `5000`)
+- `ADMIN_PASSWORD` — Admin login password 
+- `PORT` — Local API port 
 
 ### `Front-End/.env`
 Copy `Front-End/.env.example` to `Front-End/.env` and configure:
-- `VITE_API_URL` — Back-End API base URL (default: `http://localhost:5000`)
+- `VITE_API_URL` — Back-End API base URL 
 
 ## Local Setup
 
