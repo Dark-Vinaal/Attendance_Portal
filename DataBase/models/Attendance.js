@@ -17,6 +17,16 @@ const attendanceSchema = new mongoose.Schema(
       default: 'EVEN 2026-2027',
       trim: true,
     },
+    subject: {
+      type: String,
+      required: true,
+      default: 'General',
+      trim: true,
+    },
+    isCascade: {
+      type: Boolean,
+      default: false,
+    },
     dayName: {
       type: String,
       default: '',

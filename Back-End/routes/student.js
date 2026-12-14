@@ -80,7 +80,7 @@ function computeMetricsForDates(dateEntries) {
     let lateCount = 0;
 
     ['P1', 'P2', 'P3', 'P4', 'P5'].forEach((key) => {
-      const st = periods[key];
+      const st = periods[key]?.status;
       if (st === 'Present') presentCount += 1;
       else if (st === 'Absent') absentCount += 1;
       else if (st === 'Late') lateCount += 1;
@@ -172,16 +172,33 @@ router.get('/summary', async (req, res, next) => {
       if (!status) return;
 
       if (!byDate.has(doc.date)) {
+        const emptyPeriod = {
+          status: 'Not Marked',
+          subject: '—',
+          markedBy: '—',
+          isCascade: false,
+        };
         byDate.set(doc.date, {
           date: doc.date,
           dayName: doc.dayName || getDayName(doc.date),
           semester: doc.semester || 'EVEN 2026-2027',
-          periods: { P1: null, P2: null, P3: null, P4: null, P5: null },
+          periods: {
+            P1: { ...emptyPeriod },
+            P2: { ...emptyPeriod },
+            P3: { ...emptyPeriod },
+            P4: { ...emptyPeriod },
+            P5: { ...emptyPeriod },
+          },
         });
       }
 
       const entry = byDate.get(doc.date);
-      entry.periods[`P${doc.period}`] = status;
+      entry.periods[`P${doc.period}`] = {
+        status,
+        subject: doc.subject || 'General',
+        markedBy: doc.markedBy || 'Faculty',
+        isCascade: Boolean(doc.isCascade && status === 'Absent'),
+      };
     });
 
     const allDates = Array.from(byDate.values()).sort((a, b) =>

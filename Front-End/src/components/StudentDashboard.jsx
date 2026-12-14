@@ -14,6 +14,7 @@ import {
   CalendarDays,
   Layers,
   LayoutDashboard,
+  UserCheck,
 } from 'lucide-react';
 import { usePortal } from '../context/PortalContext';
 
@@ -608,16 +609,49 @@ export default function StudentDashboard() {
                       </button>
 
                       {isExpanded && (
-                        <div className="px-4 pb-4 pt-1 bg-slate-900/50 border-t border-white/5 flex flex-wrap items-center gap-2 animate-fade-in">
+                        <div className="px-4 pb-4 pt-3 bg-slate-900/50 border-t border-white/5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 animate-fade-in">
                           {['P1', 'P2', 'P3', 'P4', 'P5'].map((pKey) => {
-                            const pill = getPeriodPillStyle(day.periods?.[pKey]);
+                            const periodData = day.periods?.[pKey] || {
+                              status: 'Not Marked',
+                              subject: '—',
+                              markedBy: '—',
+                              isCascade: false,
+                            };
+                            const pill = getPeriodPillStyle(periodData.status);
                             return (
                               <div
                                 key={pKey}
-                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold ${pill.cls}`}
+                                className="p-3 rounded-2xl bg-slate-950/70 border border-white/10 space-y-2"
                               >
-                                <span className="text-slate-400">{pKey}:</span>
-                                <span>{pill.label}</span>
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="text-xs font-bold text-slate-300">
+                                    Period {pKey.slice(1)}
+                                  </span>
+                                  <span
+                                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${pill.cls}`}
+                                  >
+                                    {periodData.status}
+                                  </span>
+                                </div>
+                                <p
+                                  className="text-xs font-semibold text-white truncate"
+                                  title={periodData.subject}
+                                >
+                                  {periodData.subject}
+                                </p>
+                                <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
+                                  <UserCheck className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                                  <span className="truncate">
+                                    {periodData.markedBy !== '—'
+                                      ? `Marked by ${periodData.markedBy}`
+                                      : 'Not marked'}
+                                  </span>
+                                </div>
+                                {periodData.isCascade && (
+                                  <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/30">
+                                    Auto-Cascade
+                                  </span>
+                                )}
                               </div>
                             );
                           })}

@@ -32,6 +32,8 @@ export default function AdminDashboard() {
 
   const [teacherName, setTeacherName] = useState('');
   const [teacherPassword, setTeacherPassword] = useState('');
+  const [teacherSubject, setTeacherSubject] = useState('');
+  const [teacherSemester, setTeacherSemester] = useState('EVEN 2026-2027');
 
   const [studentName, setStudentName] = useState('');
   const [studentRegNo, setStudentRegNo] = useState('');
@@ -92,11 +94,15 @@ export default function AdminDashboard() {
       const res = await addTeacher({
         name: teacherName,
         password: teacherPassword,
+        defaultSubject: teacherSubject,
+        defaultSemester: teacherSemester,
       });
       setFeedback({ type: res.success ? 'success' : 'error', text: res.message });
       if (res.success) {
         setTeacherName('');
         setTeacherPassword('');
+        setTeacherSubject('');
+        setTeacherSemester('EVEN 2026-2027');
       }
     } finally {
       setIsSubmitting(false);
@@ -281,6 +287,47 @@ export default function AdminDashboard() {
                 </div>
               </div>
 
+              <div>
+                <label
+                  htmlFor="teacher-subject"
+                  className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2"
+                >
+                  Default Subject (Optional)
+                </label>
+                <input
+                  id="teacher-subject"
+                  type="text"
+                  value={teacherSubject}
+                  onChange={(e) => setTeacherSubject(e.target.value)}
+                  placeholder="Enter default subject"
+                  disabled={isSubmitting}
+                  className="w-full px-4 py-3 bg-slate-950/70 border border-white/10 rounded-2xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-400/70 focus:ring-2 focus:ring-indigo-500/25 transition-all disabled:opacity-60"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="teacher-semester"
+                  className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2"
+                >
+                  Default Semester
+                </label>
+                <select
+                  id="teacher-semester"
+                  value={teacherSemester}
+                  onChange={(e) => setTeacherSemester(e.target.value)}
+                  disabled={isSubmitting}
+                  className="w-full px-4 py-3 bg-slate-950/70 border border-white/10 rounded-2xl text-sm text-white focus:outline-none focus:border-indigo-400/70 focus:ring-2 focus:ring-indigo-500/25 transition-all disabled:opacity-60"
+                >
+                  <option value="EVEN 2026-2027" className="bg-slate-950">
+                    EVEN 2026-2027
+                  </option>
+                  <option value="ODD 2026-2027" className="bg-slate-950">
+                    ODD 2026-2027
+                  </option>
+                </select>
+              </div>
+
               <div className="sm:col-span-2 pt-2">
                 <button
                   type="submit"
@@ -433,8 +480,13 @@ export default function AdminDashboard() {
                           {teacher.name}
                         </p>
                         <p className="text-xs text-slate-400 truncate">
-                          {teacher.role || 'Assistant Professor'}
+                          {teacher.role || 'Lecturer'}
                         </p>
+                        {teacher.defaultSubject && (
+                          <span className="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-cyan-500/10 text-cyan-300 border border-cyan-400/20">
+                            {teacher.defaultSubject}
+                          </span>
+                        )}
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">

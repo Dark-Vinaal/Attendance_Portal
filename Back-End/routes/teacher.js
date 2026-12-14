@@ -69,7 +69,7 @@ router.get('/attendance', async (req, res, next) => {
 
 router.post('/attendance', async (req, res, next) => {
   try {
-    const { date, period, semester, records } = req.body || {};
+    const { date, period, semester, subject, records } = req.body || {};
 
     if (!date || !period || !records) {
       return res.status(400).json({
@@ -83,6 +83,10 @@ router.post('/attendance', async (req, res, next) => {
       typeof semester === 'string' && semester.trim()
         ? semester.trim()
         : 'EVEN 2026-2027';
+    const subjectStr =
+      typeof subject === 'string' && subject.trim()
+        ? subject.trim()
+        : req.user.defaultSubject || 'General';
     const dayName = getDayName(dateStr);
 
     const normalizedRecords = {};
@@ -104,6 +108,8 @@ router.post('/attendance', async (req, res, next) => {
         date: dateStr,
         period: periodStr,
         semester: semesterStr,
+        subject: subjectStr,
+        isCascade: false,
         dayName,
         markedBy: req.user.name,
         records: normalizedRecords,
@@ -137,6 +143,8 @@ router.post('/attendance', async (req, res, next) => {
               $set: {
                 ...setFields,
                 semester: semesterStr,
+                subject: subjectStr,
+                isCascade: true,
                 dayName,
                 markedBy: req.user.name,
               },

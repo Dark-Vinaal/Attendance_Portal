@@ -16,7 +16,27 @@ import {
 import { usePortal } from '../context/PortalContext';
 
 const PERIODS = ['1', '2', '3', '4', '5'];
-const SEMESTERS = ['EVEN 2026-2027', 'ODD 2026-2027'];
+const SEMESTERS = ['ODD 2026-2027', 'EVEN 2026-2027'];
+const SUBJECT_GROUPS = [
+  {
+    label: 'Semester 1 (ODD 2026-2027)',
+    subjects: [
+      'Modern Operating System',
+      'Cryptography',
+      'Fullstack Development',
+    ],
+  },
+  {
+    label: 'Semester 2 (EVEN 2026-2027)',
+    subjects: [
+      'Machine Learning',
+      'Natural Language Processing',
+      'UI UX Designing',
+      'Smart Application Development (Android)',
+      'Software Engineering',
+    ],
+  },
+];
 
 function getTodayDateString() {
   const now = new Date();
@@ -36,7 +56,12 @@ export default function TeacherDashboard() {
     logout,
   } = usePortal();
 
-  const [selectedSemester, setSelectedSemester] = useState('EVEN 2026-2027');
+  const [selectedSemester, setSelectedSemester] = useState(
+    () => currentUser?.defaultSemester || 'EVEN 2026-2027'
+  );
+  const [selectedSubject, setSelectedSubject] = useState(
+    () => currentUser?.defaultSubject || 'Machine Learning'
+  );
   const [selectedDate, setSelectedDate] = useState(getTodayDateString);
   const [selectedPeriod, setSelectedPeriod] = useState('1');
   const [statusMap, setStatusMap] = useState({});
@@ -88,6 +113,11 @@ export default function TeacherDashboard() {
         setStatusMap(nextMap);
         if (existing?.semester) {
           setSelectedSemester(existing.semester);
+        }
+        if (existing?.subject) {
+          setSelectedSubject(existing.subject);
+        } else if (currentUser?.defaultSubject) {
+          setSelectedSubject(currentUser.defaultSubject);
         }
         setHasExistingRecord(Boolean(existing));
       } catch {
@@ -147,6 +177,7 @@ export default function TeacherDashboard() {
         date: selectedDate,
         period: selectedPeriod,
         semester: selectedSemester,
+        subject: selectedSubject,
         records: statusMap,
       });
       setFeedback({
@@ -207,22 +238,30 @@ export default function TeacherDashboard() {
               </p>
             </div>
 
-            {isLoadingAttendance ? (
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/[0.05] text-slate-300 border border-white/10 self-start sm:self-auto">
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                Checking records...
+            <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-cyan-500/10 text-cyan-300 border border-cyan-400/25">
+                Marked By: {currentUser?.name}
               </span>
-            ) : (
-              hasExistingRecord && (
-                <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium bg-indigo-500/15 text-indigo-300 border border-indigo-400/30 self-start sm:self-auto">
-                  <CheckCheck className="w-3.5 h-3.5" />
-                  Saved record loaded
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-violet-500/15 text-violet-200 border border-violet-400/25">
+                {selectedSubject}
+              </span>
+              {isLoadingAttendance ? (
+                <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/[0.05] text-slate-300 border border-white/10">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  Checking records...
                 </span>
-              )
-            )}
+              ) : (
+                hasExistingRecord && (
+                  <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium bg-indigo-500/15 text-indigo-300 border border-indigo-400/30">
+                    <CheckCheck className="w-3.5 h-3.5" />
+                    Saved record loaded
+                  </span>
+                )
+              )}
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
             <div>
               <label
                 htmlFor="attendance-semester"
@@ -241,6 +280,40 @@ export default function TeacherDashboard() {
                   <option key={sem} value={sem} className="bg-slate-950 text-white">
                     {sem}
                   </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="attendance-subject"
+                className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2"
+              >
+                <BookOpen className="w-3.5 h-3.5 text-cyan-400" />
+                <span>Subject</span>
+              </label>
+              <select
+                id="attendance-subject"
+                value={selectedSubject}
+                onChange={(e) => setSelectedSubject(e.target.value)}
+                className="w-full px-4 py-3 bg-slate-950/70 border border-white/10 rounded-2xl text-sm text-white focus:outline-none focus:border-cyan-400/70 focus:ring-2 focus:ring-cyan-500/25 transition-all"
+              >
+                {SUBJECT_GROUPS.map((group) => (
+                  <optgroup
+                    key={group.label}
+                    label={group.label}
+                    className="bg-slate-950 text-slate-300"
+                  >
+                    {group.subjects.map((subj) => (
+                      <option
+                        key={subj}
+                        value={subj}
+                        className="bg-slate-950 text-white"
+                      >
+                        {subj}
+                      </option>
+                    ))}
+                  </optgroup>
                 ))}
               </select>
             </div>

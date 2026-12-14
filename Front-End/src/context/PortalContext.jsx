@@ -100,11 +100,21 @@ export function PortalProvider({ children }) {
     return data;
   }, [apiFetch]);
 
-  const addTeacher = async ({ name, password }) => {
+  const addTeacher = async ({
+    name,
+    password,
+    defaultSubject,
+    defaultSemester,
+  }) => {
     try {
       const response = await apiFetch('/api/admin/teachers', {
         method: 'POST',
-        body: JSON.stringify({ name, password }),
+        body: JSON.stringify({
+          name,
+          password,
+          defaultSubject,
+          defaultSemester,
+        }),
       });
       const data = await response.json();
 
@@ -234,11 +244,17 @@ export function PortalProvider({ children }) {
     [apiFetch]
   );
 
-  const markAttendance = async ({ date, period, semester, records }) => {
+  const markAttendance = async ({
+    date,
+    period,
+    semester,
+    subject,
+    records,
+  }) => {
     try {
       const response = await apiFetch('/api/teacher/attendance', {
         method: 'POST',
-        body: JSON.stringify({ date, period, semester, records }),
+        body: JSON.stringify({ date, period, semester, subject, records }),
       });
 
       if (!response.ok) {

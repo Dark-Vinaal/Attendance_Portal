@@ -47,6 +47,8 @@ router.post('/login', async (req, res, next) => {
         id: teacher._id.toString(),
         name: teacher.name,
         staffRole: teacher.role,
+        defaultSubject: teacher.defaultSubject || 'General',
+        defaultSemester: teacher.defaultSemester || 'EVEN 2026-2027',
       };
     } else if (role === 'student') {
       const normalizedRegNo = String(identifier).trim().toUpperCase();
@@ -73,6 +75,17 @@ router.post('/login', async (req, res, next) => {
 
     const token = jwt.sign(user, getJwtSecret(), { expiresIn: '7d' });
     return res.json({ token, user });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.get('/teachers', async (_req, res, next) => {
+  try {
+    const teachers = await Teacher.find().sort({ order: 1, createdAt: 1 });
+    return res.json({
+      teachers: teachers.map((t) => t.toJSON()),
+    });
   } catch (err) {
     return next(err);
   }

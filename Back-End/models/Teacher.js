@@ -11,12 +11,24 @@ const teacherSchema = new mongoose.Schema(
     role: {
       type: String,
       required: true,
-      default: 'Assistant Professor',
+      default: 'Lecturer',
       trim: true,
     },
     password: {
       type: String,
       required: true,
+    },
+    defaultSubject: {
+      type: String,
+      required: true,
+      default: 'General',
+      trim: true,
+    },
+    defaultSemester: {
+      type: String,
+      enum: ['ODD 2026-2027', 'EVEN 2026-2027'],
+      required: true,
+      default: 'EVEN 2026-2027',
     },
     order: {
       type: Number,

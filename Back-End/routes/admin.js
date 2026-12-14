@@ -32,7 +32,8 @@ router.get('/users', async (_req, res, next) => {
 
 router.post('/teachers', async (req, res, next) => {
   try {
-    const { name, password, role } = req.body || {};
+    const { name, password, role, defaultSubject, defaultSemester } =
+      req.body || {};
     const trimmedName = typeof name === 'string' ? name.trim() : '';
 
     if (!trimmedName || !password) {
@@ -56,7 +57,16 @@ router.post('/teachers', async (req, res, next) => {
       role:
         typeof role === 'string' && role.trim()
           ? role.trim()
-          : 'Assistant Professor',
+          : 'Lecturer',
+      defaultSubject:
+        typeof defaultSubject === 'string' && defaultSubject.trim()
+          ? defaultSubject.trim()
+          : 'General',
+      defaultSemester:
+        defaultSemester === 'ODD 2026-2027' ||
+        defaultSemester === 'EVEN 2026-2027'
+          ? defaultSemester
+          : 'EVEN 2026-2027',
       password: hashedPassword,
     });
 
