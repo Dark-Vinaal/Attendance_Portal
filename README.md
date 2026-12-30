@@ -175,18 +175,19 @@ npm --prefix Front-End run build
 - **Back-End:** Deploy `Back-End/` to **Vercel** using `Back-End/vercel.json` and configure `MONGODB_URI`, `JWT_SECRET`, and `ADMIN_PASSWORD` in Vercel Environment Variables. 
 - **Front-End:** Deploy `Front-End/` to **Vercel** with `VITE_API_URL` pointing to your live Back-End deployment URL. 
 - **Live Portal:** Production build is live and ready to explore — [Launch Live App ↗](https://bhc-ams.vercel.app/)
- 
 
 ---
 
 ## 📄 License
 
-This project is released under the **MIT License**, 
+This project is released under the **Apache License 2.0**,
 
-- ✔ You can use it  
-- ✔ You can modify it  
-- ✔ You can share it  
-- ✔ You can contribute  
+- ✔ You can use it
+- ✔ You can modify it
+- ✔ You can share it
+- ✔ You can contribute
+- ✔ Patent use is protected
+- ℹ State any changes you make
 
 ---
 
