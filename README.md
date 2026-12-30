@@ -212,6 +212,6 @@ This project is released under the **Apache License 2.0**,
 
 ---
 
-> ⭐ If you found this project useful, consider giving it a star and sharing it with fellow developers!
+> ⭐ *If you found this project useful, consider giving it a star and sharing it with fellow developers!*
 
 ---
